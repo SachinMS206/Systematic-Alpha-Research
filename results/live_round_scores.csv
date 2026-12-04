@@ -1,0 +1,8 @@
+model,label,description,practice_score,r1_score,r1_fit,r1_unq,r1_inov,r2_score,r2_fit,r2_unq,r2_inov,r3_score,r3_fit,r3_unq,r3_inov,r4_score,r4_fit,r4_unq,r4_inov,live_mean,live_rounds
+hilbert-bayesian-rebound,ens_n4,"ens_n4: ridge imitators full+old, 0.4 neutralised",0.0681,0.0503,0.0218,0.0049,0.021,-0.0287,0.0031,-0.0014,0.0046,0.0007,0.0169,0.0018,0.0166,0.0774,0.0225,0.0066,0.0219,0.0249,4
+wiener-overfit-drift,rbp_n3,"rbp_n3: ridge imitator, 0.3 neutralised",0.0643,0.0505,0.0222,0.0046,0.0215,-0.0223,0.0037,-0.0011,0.0053,-0.0021,0.0172,0.0013,0.0169,0.0701,0.0225,0.0058,0.0219,0.024,4
+kolmogorov-nimble-vega,rbp,rbp: plain ridge imitator,0.0543,0.0511,0.0229,0.0042,0.0223,-0.0114,0.0046,-0.0005,0.0062,0.0006,0.0181,0.001,0.0178,0.0547,0.022,0.0044,0.0214,0.0238,4
+thorp-cheerful-skew,bpRbp,bpRbp: LightGBM+ridge imitator blend,0.0361,0.0481,0.0231,0.0037,0.0225,0.0051,0.0059,0.0005,0.0074,0.0007,0.0186,0.0007,0.0183,0.03,0.0207,0.0025,0.0201,0.021,4
+kelly-bearish-squeeze,rbp_n7,"rbp_n7: ridge imitator, 0.7 neutralised",0.0527,0.0197,0.0171,0.0046,0.0164,-0.0645,-0.0001,-0.0032,0.0012,-0.0162,0.0132,0.0024,0.0129,0.0981,0.0213,0.0097,0.0209,0.0093,4
+minsky-fearless-basis,rtr,"rtr: ridge on target, recent window eno>=5500",0.0991,-0.0199,0.0164,0.0005,0.0161,0.0611,0.0092,0.0046,0.0105,-0.0278,0.0142,0.0004,0.014,0.1092,0.024,0.0094,0.0229,0.0307,4
+markov-recursive-manifold,contra,contra: gauss(LGBM imitator) - 0.5 gauss(ridge-on-target,0.0861,,,,,,,,,,,,,-0.0184,0.0151,0.0009,0.0144,-0.0184,1

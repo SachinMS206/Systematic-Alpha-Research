@@ -1,0 +1,15 @@
+# data and artifacts never belong in the repo
+data/
+*.parquet
+*.pkl
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+# secrets / platform config
+*.env
+portfolio.json

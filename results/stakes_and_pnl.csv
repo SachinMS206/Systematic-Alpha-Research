@@ -1,0 +1,13 @@
+round,model,stake_usdc,round_score,round_pnl_total_usdc
+r1,hilbert-bayesian-rebound,13.0,0.0503,0.7873
+r1,kolmogorov-nimble-vega,3.0,0.0511,0.7873
+r1,minsky-fearless-basis,1.0,-0.0199,0.7873
+r2,hilbert-bayesian-rebound,13.6539,-0.0287,-0.4278
+r2,kolmogorov-nimble-vega,3.1533,-0.0114,-0.4278
+r3,thorp-cheerful-skew,6.0,0.0007,-0.0463
+r3,kolmogorov-nimble-vega,5.0,0.0006,-0.0463
+r3,hilbert-bayesian-rebound,3.0,0.0007,-0.0463
+r3,minsky-fearless-basis,2.0,-0.0278,-0.0463
+r4,markov-recursive-manifold,10.0,-0.0184,0.0454
+r4,thorp-cheerful-skew,4.0,0.03,0.0454
+r4,kolmogorov-nimble-vega,2.0,0.0547,0.0454
