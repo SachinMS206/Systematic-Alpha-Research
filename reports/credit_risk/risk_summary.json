@@ -1,0 +1,46 @@
+{
+  "source": "User-supplied adjusted closes",
+  "status": "EXPLORATORY fixed-date risk illustration; not strategy returns",
+  "as_of": "2025-12-31",
+  "input_sha256": "0f7cdcb7c01d5a14c9d653b9f477cc6b83acc2c78ba66a7a4291f7987d79efcd",
+  "unconstrained": {
+    "confidence": 0.95,
+    "observations": 252,
+    "paths": 20000,
+    "seed": 17,
+    "gross": 1.0,
+    "net": 0.0,
+    "annualised_volatility": 0.07689070071325968,
+    "historical": {
+      "var": 0.006596375589027315,
+      "expected_shortfall": 0.009819410319318775,
+      "tail_count": 13
+    },
+    "gaussian_mc": {
+      "var": 0.008063656746108885,
+      "expected_shortfall": 0.010005761741993321,
+      "tail_count": 1000
+    },
+    "worst_historical_day": -0.02192903909024664
+  },
+  "factor_neutral": {
+    "confidence": 0.95,
+    "observations": 252,
+    "paths": 20000,
+    "seed": 17,
+    "gross": 0.9999999999999805,
+    "net": 1.5031963384921248e-11,
+    "annualised_volatility": 0.046464696015919404,
+    "historical": {
+      "var": 0.004279704832387571,
+      "expected_shortfall": 0.005832571511456843,
+      "tail_count": 13
+    },
+    "gaussian_mc": {
+      "var": 0.004872830602518556,
+      "expected_shortfall": 0.006046435699463747,
+      "tail_count": 1000
+    },
+    "worst_historical_day": -0.009151845592878493
+  }
+}

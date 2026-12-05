@@ -165,3 +165,11 @@ The follow-up was designed after the original historical holdout was inspected; 
 - [Prospective evaluation proposal](docs/prospective_evaluation.md)
 
 The research extension requires optional `yfinance` for price retrieval. A user-supplied adjusted-close panel can be used instead. Historical downloads can change; input hashes differ across the three runs and exact data-level reproduction has not been established. The published CSVs are aggregate outputs supplied by the author, not independently rerun by the reviewer.
+
+## Credit, risk and forward-paper infrastructure
+
+The next research layer adds ETF-based credit/rates attribution, constrained factor-neutral allocation with gross and single-name limits, volatility scaling, historical VaR and expected shortfall, 20,000-path Gaussian risk simulation, and fixed-weight stress scenarios. It also includes a local four-view interactive research dashboard and a forward-only paper ledger with a frozen pre-2018 model, calendar-aware execution, input-vintage hashes and daily reporting for a proposed 2027 trial. These are new software capabilities, not new realised or validated market performance. No broker connectivity or real trades are implemented. The credit module uses ETF proxies rather than actual spreads or yields, and the optimiser has not been backtested on real prices. See the [credit, risk and forward protocol](docs/credit_risk_and_forward.md) for setup, scheduling and limitations.
+
+### Credit and portfolio risk findings
+
+The subsequent local fixed-date illustration (31 December 2025) reduced estimated annualised volatility from 7.69% to 4.65% (39.57% reduction), historical daily 95% VaR by 35.12%, and historical expected shortfall by 40.60%, using a 252-session estimation window and 20,000 Gaussian Monte Carlo shocks. Estimated equity, credit, duration and gold proxy exposures were constrained to zero. Historical stress scenarios had mixed results: smaller worst daily losses, but worse cumulative returns in both scenarios. These are estimated, fixed-weight counterfactual risk comparisons, not strategy P&L or independent validation. [Read the empirical findings](reports/credit_risk/findings.md).
