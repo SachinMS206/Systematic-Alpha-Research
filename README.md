@@ -136,10 +136,32 @@ The separate [market-price baseline](docs/market_data_extension.md) accepts a lo
 
 ## Limitations and next steps
 
-A single event, three chronological folds, repeated practice-set queries, correlated model outputs and only four live rounds provide limited evidence. Benchmark-relative uniqueness was not reliably established. A separately identified public-data study with pre-registered hypotheses and untouched test windows is the proposed next research stage. The illustrative market-price module is available, but a real-data study has not been performed.
+A single event, three chronological folds, repeated practice-set queries, correlated model outputs and only four live rounds provide limited evidence. Benchmark-relative uniqueness was not reliably established. A separate historical ETF study and exploratory relative-value follow-up are reported below. The results are not prospective validation.
 
 ## Authorship, data and licence
 
 I entered the hackathon individually, directed the AI-assisted research workflow, set research priorities and approved the live submissions and allocation decisions. Claude Code agents generated and executed much of the research code and drafted the original documentation. This repository includes subsequent AI-assisted editing. The code and results should not be represented as independently hand-written or independently replicated.
 
 Original competition data, fitted models, row-level predictions, credentials and restricted platform artifacts are not distributed. The repository includes aggregate research results and synthetic examples. The MIT licence applies only to the code and documentation the author has the right to distribute; third-party materials retain their applicable terms. See [LICENSE](LICENSE).
+
+## Independent multi-asset research extension
+
+A separate fixed-specification study compares five cross-asset strategies and two benchmarks across 14 ETFs, with frozen 2010–2017 training, 2018–2021 validation and a 2022–2025 historical holdout. The code models transaction costs, slippage and borrow, and generates risk, sensitivity, regime, bootstrap uncertainty and factor exposure reports. The initial historical study and subsequent diagnostic and exploratory runs were executed on the author’s Mac using adjusted ETF closing prices. The supplied aggregate outputs are archived; the underlying vendor data are not redistributed. See [the study protocol](docs/multi_asset_study.md).
+
+### Historical findings and relative-value follow-up
+
+| Research result | 2018–2021 | 2022–2025 |
+|---|---:|---:|
+| Weekly relative-value LightGBM: net CAGR | −7.18% | +4.27% |
+| Annualised Sharpe (zero risk-free rate) | −0.83 | +0.63 |
+| Maximum drawdown | −28.31% | −7.69% |
+| Mean daily turnover | 13.44% | 14.13% |
+
+The follow-up was designed after the original historical holdout was inspected; both periods are exploratory for this specification. Relative targets and within-date demeaned asset features resolved constant cross-sectional predictions (1,003/1,003 nonconstant prediction days in 2022–2025). Weekly rather than daily rebalancing reduced mean daily turnover by 64.47% in that period. The negative earlier period precludes a claim of persistent alpha. The modelled costs are assumptions, not realised execution costs.
+
+- [Original five-strategy historical report](reports/multi_asset/study_summary.md)
+- [Diagnostic conclusions](docs/holdout_diagnostic_conclusions.md)
+- [Follow-up findings, all variants and limitations](reports/relative_value/findings.md)
+- [Prospective evaluation proposal](docs/prospective_evaluation.md)
+
+The research extension requires optional `yfinance` for price retrieval. A user-supplied adjusted-close panel can be used instead. Historical downloads can change; input hashes differ across the three runs and exact data-level reproduction has not been established. The published CSVs are aggregate outputs supplied by the author, not independently rerun by the reviewer.

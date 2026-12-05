@@ -1,0 +1,10 @@
+{
+  "source": "Yahoo Finance adjusted close via yfinance",
+  "input_sha256": "2842b1b2ef96eb9eacc0682ce0ccfbe96dd942225d1109ac2628f4ba5a1b4528",
+  "rows": 4024,
+  "start": "2010-01-04 00:00:00",
+  "end": "2025-12-31 00:00:00",
+  "status": "EXPLORATORY: previously inspected historical periods",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2"
+}

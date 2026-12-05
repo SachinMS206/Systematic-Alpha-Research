@@ -1,0 +1,7 @@
+split,strategy,days,nonconstant_days
+validation,reversal,1008,1008
+validation,relative_ridge,1008,1008
+validation,relative_lightgbm,1008,1008
+exploratory_test,reversal,1003,1003
+exploratory_test,relative_ridge,1003,1003
+exploratory_test,relative_lightgbm,1003,1003

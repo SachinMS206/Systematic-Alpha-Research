@@ -35,3 +35,4 @@ jobs:
       - run: python examples/quickstart.py
       - run: python scripts/reconcile_results.py
       - run: python scripts/plots/make_figures.py
+      - run: python scripts/run_multi_asset_study.py --synthetic --out /tmp/multi-asset-ci
