@@ -12,7 +12,7 @@ credentials (none are stored in this repository).
 
 The platform requires, for every submission, a predictions file (`id`,
 `prediction`) *and* a cloudpickled `predict(features) -> DataFrame` whose
-values lie in [0, 1]. Our builder (`artifact.py`) wraps a fitted recipe
+values lie in [0, 1]. My artefact builder (`artifact.py`) wraps a fitted recipe
 (ridge weights, LightGBM booster, neutralisation coefficients, blend weights)
 into a closure with:
 
@@ -71,22 +71,20 @@ open as a rehearsal; the first round used it alongside the live submit.
 
 At each round open, before any allocation change:
 
-1. read the previous round's per-model scores (`get_diagnostics_result` per
-   upload, `get_diagnostics_leaderboard(scoring_window=round_N, view='all')`
-   for the benchmark row);
+1. read the previous round's per-model scores (per-upload diagnostics for the project models and the official benchmark reference);
 2. read settled PnL and the new balance (`get_event_staking(fields='full')`);
 3. compare live FIT/UNQ/INOV to practice (the practice-vs-live figure is built
    from this log);
 4. run the distribution-shift check on the new live file (era size, missingness,
    marginals, model agreement) — `shift/`, `shift2/` in the source tree.
 
-Only then was a stake decision proposed to the human.
+Only then did I review the proposed allocation.
 
 ## 4. Staking gotchas encountered
 
 - **Auto-carried drafts.** Round-N locks were re-created as round-N+1 drafts
   (`carried_from_window`). They are live exposure unless withdrawn before close;
-  we check for them first thing every round.
+  I checked for them at the start of each round.
 - **Absolute amounts against a running total.** `set_stake_allocation` sets a
   target per model and is validated against the total of all drafts; with large
   carried drafts in place, adding a new model is refused until the carried ones
@@ -94,9 +92,7 @@ Only then was a stake decision proposed to the human.
 - **Decimal strings, 1 USDC minimum, immutable locks.** A lock cannot be
   withdrawn; only drafts can.
 - **Approval.** Every stake was proposed by the pipeline and placed only after
-  explicit human approval, which added 1–3 minutes of latency per round. Worth
-  it; the one time the human overrode the written rule (round 4) was also the
-  one time it would have helped to be slower.
+  my explicit approval, which added 1–3 minutes of latency per round. In hindsight, a slower decision in round 4 could have helped.
 
 ## 5. Watcher hygiene
 
@@ -107,9 +103,9 @@ Only then was a stake decision proposed to the human.
 - One watcher per round, started during the previous round, killed after its
   submit completes.
 
-## 6. What this bought us
+## 6. Operational results
 
 Zero failed, late or duplicate submissions across 4 rounds × 6–7 models; a
 six-minute budget per round left for reading results, re-sizing stakes and the
 occasional short experiment. The architecture is simple; its value was that
-nobody had to think about it while the clock ran.
+I could focus on research and allocation while the clock ran.

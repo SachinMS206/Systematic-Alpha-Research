@@ -1,198 +1,145 @@
-# systematic-alpha-research
+# Systematic Alpha Research & Financial Machine Learning
 
-Research, validation, execution and allocation code from a one-day entry in the
-Everesteer **Nottingham Hedge Fund Hackathon** (2026-12-04): a diagnostics-mode
-futures-prediction event on an obfuscated dataset (178 binned features, 36
-targets, graded on `target_everest`), scored benchmark-relative over four sealed
-20-minute rounds (~218 eras each) and decided by the final balance of 20 USDC of
-non-redeemable competition capital.
+**NEFS Quant × Everesteer — Nottingham Hedge Fund Hackathon 2026**
 
-**Headline result.** Final balance **20.3586 USDC (+1.79%)**, **rank 44 of 76**
-agents by balance; skill-board event score 0.0556 (4-round means FIT 0.0187,
-UNQ 0.0047, INOV 0.0185). Our models beat the benchmark on FIT and INOV in all
-four rounds; the gap to the leaders (balances 23.6–26.8) was entirely UNQ, the
-3x-weighted uniqueness term, where the leaders posted 0.010–0.016 against our
-0.004–0.005. Nothing we built produced out-of-sample UNQ against the real
-benchmark, and we say so.
+Financial machine learning · Purged walk-forward validation · Portfolio risk
 
-## What is interesting here
+**Author and event username:** Sachin | Individual entry | University of Nottingham | 4 December 2026
 
-1. **The in-sample-benchmark discovery and the imitator strategy.** The event
-   benchmark (`v1_sherpa`) scored FIT 0.034–0.057 on the labelled train split but
-   only 0.016–0.021 live: its predictions were in-sample on train. Every direct
-   model of the target (LightGBM, CatBoost, ridge, MLP, aux/multi-target, PCA,
-   one-hot additive, raw-feature ranks) had out-of-sample FIT near zero and
-   negative in the most recent fold. The one family that generalised was a
-   heavily regularised ridge **imitator of the benchmark** (fit to the
-   benchmark's own predictions, not to the target), which smooths the overfit
-   teacher and inherits its robust positive FIT. All six live models are
-   variants of it, plus one deliberate diversifier.
-2. **A contrarian alpha that validated 3/3 folds and failed live.**
-   `gauss(imitator) − 0.5·gauss(ridge-on-target)` improved proxy score in every
-   chronological fold (+0.008/+0.016/+0.051, paired t 2.0/3.9/12.4), was smooth
-   in λ, positive under three different UNQ references, positive in 16 of 21
-   50-era blocks and ~0 under two null constructions. Promoted with 10 USDC in
-   round 4, it scored **−0.018**, the worst model of the round. See
-   [docs/contrarian_alpha.md](docs/contrarian_alpha.md).
-3. **The allocation lesson.** Per-round score standard deviation (~0.045) was
-   several times the spread of model means (~0.01). Re-sizing stakes on one
-   round's result was noise-chasing: a never-touched equal-weight full stake
-   would have finished ahead of every active allocation (recorded
-   counterfactual **20.44 vs our 20.36**; our own recomputation from the
-   published round scores gives a larger gap — see the caveat in the doc). See
-   [docs/portfolio_and_staking.md](docs/portfolio_and_staking.md).
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white) ![License MIT](https://img.shields.io/badge/License-MIT-lightgrey) [![CI](https://github.com/SachinMS206/Systematic-Alpha-Research/actions/workflows/ci.yml/badge.svg)](https://github.com/SachinMS206/Systematic-Alpha-Research/actions/workflows/ci.yml)
 
-## Architecture
+My end-to-end quantitative research framework for cross-sectional futures prediction, developed during the NEFS Quant × Everesteer Nottingham Hedge Fund Hackathon. The project investigates whether benchmark-relative signals generalise to unseen market data, with an emphasis on chronological validation, model diversification, reproducibility and operational reliability.
 
-```
-            labelled train split                 benchmark predictions (in-sample)
-                    |                                        |
-                    v                                        v
-  +-------------------------------------------------------------------------+
-  |  RESEARCH   chronological purged walk-forward (3 folds x 350 eras,      |
-  |             50-era embargo); OOF LightGBM imitator = honest UNQ proxy   |
-  |             ~150 configs across 20 experiment lines -> results/*.csv    |
-  +-------------------------------------------------------------------------+
-                    | promote only on fold-consistent evidence
-                    v
-  +-------------------------------------------------------------------------+
-  |  ARTIFACT   cloudpickled predict(features) -> [0,1]; per-era rank/OLS    |
-  |             when `exped` present, strictly per-row otherwise;           |
-  |             rebuild + bit-identity check against scored practice runs   |
-  +-------------------------------------------------------------------------+
-                    | frozen/*.pkl + portfolio.json
-                    v
-  +------------------+     +----------------------+     +--------------------+
-  |  WATCHER         | --> |  SUBMIT              | --> |  STAKE             |
-  |  poll clock 10s; |     |  per model: predict, |     |  draft per round,  |
-  |  at round open   |     |  validate (index,    |     |  check auto-carried|
-  |  run pipeline    |     |  range, NaN), re-    |     |  drafts, lock at   |
-  |  duplicate guard |     |  check window, send  |     |  close, settle     |
-  +------------------+     +----------------------+     +--------------------+
-                                                                  |
-                               round N results unseal at round N+1 open
-                                                                  v
-                                   practice-vs-live reconciliation -> next round
+> **Scope:** This is a research prototype using obfuscated competition data and non-redeemable simulation capital. It is not a live trading system or evidence of achievable investment returns. The public reproduction uses synthetic data, not the original competition dataset.
+
+## Research at a glance
+
+| Research dimension | Scope |
+|---|---:|
+| Model configurations investigated | ~150 |
+| Experimental research lines | 21 |
+| Input features / auxiliary and primary targets | 178 / 36 |
+| Chronological validation folds | 3 × 350 eras |
+| Final live models | 7 |
+| Accepted live submissions | 25 / 25 |
+| Competition rounds | 4 |
+| Opening-round simulated portfolio return | +3.94% |
+| Simulated balance change | +1.79% (20.00 → 20.3586 USDC) |
+
+These figures are taken from the event research records. I directed the research and development using AI coding agents; the historical results are not independently reproducible without the restricted original dataset.
+
+## Research question
+
+Can a model improve on a reference predictor while maintaining predictive fit and capturing independent signal? Three model families were investigated: regularised benchmark imitation, direct target prediction, and benchmark-relative residual or contrarian learning.
+
+- **Benchmark distillation:** Ridge and LightGBM models learned a smoothed representation of the reference predictions. This produced the most reliable historical fit, but the models shared significant benchmark exposure.
+- **Independent alpha:** Direct target learners, feature selection, multi-target projections and nonlinear models were tested. Most failed to generalise across chronological windows.
+- **Contrarian residual blend:** Subtracting a regularised direct-target prediction from a benchmark imitator improved the historical proxy score in all three folds. The model failed on its only live round, illustrating the gap between historical robustness and genuine out-of-sample transfer.
+
+## Research and execution architecture
+
+```mermaid
+flowchart LR
+    A[Features and targets] --> B[Purged chronological validation]
+    B --> C[Candidate models]
+    C --> D[Benchmark-relative scoring]
+    D --> E[Model selection and checks]
+    E --> F[Prediction artifacts]
+    F --> G[Submission validation]
+    G --> H[Portfolio allocation]
+    H --> I[Sealed round results]
+    I --> J[Post-event analysis]
 ```
 
-## Repository layout
+The pipeline separates training, validation, prediction generation, operational checks and allocation. No future labels are used for live prediction. The public implementation includes an offline execution abstraction and synthetic-data generator; it does not require a live platform account to exercise the research pipeline.
 
-```
-src/alpha_research/
-  scoring.py      FIT / UNQ / INOV / round-score (arctan) re-implementation
-  features.py     bin centring, missing indicators, per-era gaussianisation
-  validation.py   chronological purged walk-forward, embargo, paired tests
-  models.py       ridge / LightGBM imitators, neutralisation, blends, contrarian
-  artifact.py     cloudpickle predict() builder + fair-play per-row fallback
-  portfolio.py    stake allocation rules, Monte Carlo, overtake arithmetic
-  execution.py    round watcher, validation gates, duplicate guard
-  synthetic.py    synthetic dataset generator (same schema, no real data)
-scripts/            # make_synthetic_data, run_walk_forward, build_artifact, simulate_allocations, plots/make_figures
+## Validation and scoring
 
-  make_synthetic_data.py   run_walk_forward.py   build_artifact.py   simulate_allocations.py
-tests/                     pytest suite
-docs/                      methodology, models, experiments, contrarian alpha,
-                           portfolio & staking, execution, limitations
-reports/final_report.md    competition report
-reports/figures/           six PNG figures referenced below
-results/                   aggregate CSV tables (no row-level ids or predictions)
-```
+The historical evaluation uses expanding chronological training windows, three 350-era validation folds, a 50-era embargo, and per-era metrics. Candidate evaluation includes paired per-era comparisons, block robustness and null controls. The competition score is:
+
+`S = FIT + 3 × UNQ + INOV − (benchmark FIT + benchmark INOV)`
+
+`round_score = (2/π) × arctan(3S / (2/π))`
+
+FIT is mean per-era covariance of Gaussian-ranked predictions with the target; UNQ measures covariance after removing the benchmark direction; INOV measures covariance after removing the core-feature-average direction. A cross-fitted benchmark imitator was used as a historical UNQ proxy. A proxy improvement is not proof of incremental signal against the actual live benchmark.
+
+For exact metric implementation and evaluation assumptions, see [methodology](docs/methodology.md) and [scoring.py](src/alpha_research/scoring.py).
+
+## Results and diagnostics
+
+![Research portfolio balance](reports/figures/portfolio_balance.png)
+
+| Model performance | Validation diagnostics |
+|---|---|
+| ![Round scores by model](reports/figures/round_scores_by_model.png) | ![FIT UNQ INOV against the benchmark](reports/figures/fit_unq_inov_vs_benchmark.png) |
+| ![Walk-forward score by model family](reports/figures/walk_forward_S_by_family.png) | ![Practice versus live performance](reports/figures/practice_vs_live.png) |
+
+The simulation ended at 20.3586 USDC on an initial allocation of 20 USDC. The strongest live model score was +0.1092 in an individual round. The contrarian model's historical improvements (+0.008, +0.016, +0.051 in proxy S) did not transfer to its live round (−0.0184 round score). These are competition-specific metrics rather than annualised trading returns.
+
+The full [model score table](results/live_round_scores.csv), [allocation ledger](results/stakes_and_pnl.csv) and [research report](reports/final_report.md) retain negative as well as positive results.
+
+## Portfolio construction and risk
+
+![Monte Carlo allocation sensitivity](reports/figures/allocation_monte_carlo.png)
+
+The framework supports fixed and dynamic allocations, compounding, correlated model-score simulation and scenario-based target balances. Simulation inputs are uncertain assumptions or estimates from a very small sample; the outputs are not calibrated probabilities of future financial returns. The realised allocation was sensitive to recent performance, and a retrospective equal-weight calculation exceeded the realised balance. This is not evidence that the same allocation would outperform prospectively. The calculation is reproduced by `scripts/reconcile_results.py`.
 
 ## Quickstart
 
+Python 3.11 or later; use a fresh virtual environment. LightGBM may require OpenMP on macOS (`brew install libomp` if needed).
+
 ```bash
-pip install -e .
-python scripts/make_synthetic_data.py --out data/synthetic        # schema-compatible synthetic data
-python scripts/run_walk_forward.py --data data/synthetic --folds 3 --embargo 50
-python scripts/build_artifact.py --data data/synthetic --out artifacts/demo.pkl
-python scripts/simulate_allocations.py --scores results/live_round_scores.csv
-pytest
+git clone https://github.com/SachinMS206/Systematic-Alpha-Research.git
+cd Systematic-Alpha-Research
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e '.[dev]'
+python -m pytest
+python scripts/make_synthetic_data.py --out data/synthetic
+python scripts/run_walk_forward.py --data data/synthetic/train.parquet
+python scripts/build_artifact.py --data data/synthetic/train.parquet --out data/artifacts
+python scripts/simulate_allocations.py
+python scripts/reconcile_results.py
+python scripts/plots/make_figures.py
 ```
 
-The proprietary competition data and the fitted artefacts are **not** included
-(see Data and IP note). The synthetic generator reproduces the schema (binned
-features with `-1` as missing, per-era structure, a benchmark column) so the
-pipeline runs end to end; it does not reproduce the alpha.
+The synthetic pipeline demonstrates software functionality, not replication of the event's predictive results. The archived aggregate CSVs support regeneration of the research charts. Use only locally generated or otherwise trusted pickle artifacts.
 
-## Figures
+## Repository structure
 
-| | |
+| Path | Purpose |
 |---|---|
-| ![Round scores by model](reports/figures/round_scores_by_model.png) | ![FIT/UNQ/INOV vs benchmark](reports/figures/fit_unq_inov_vs_benchmark.png) |
-| `reports/figures/round_scores_by_model.png` | `reports/figures/fit_unq_inov_vs_benchmark.png` |
-| ![Balance path vs leaders](reports/figures/balance_path_vs_leaders.png) | ![Walk-forward S by family](reports/figures/walk_forward_S_by_family.png) |
-| `reports/figures/balance_path_vs_leaders.png` | `reports/figures/walk_forward_S_by_family.png` |
-| ![Allocation Monte Carlo](reports/figures/allocation_monte_carlo.png) | ![Practice vs live](reports/figures/practice_vs_live.png) |
-| `reports/figures/allocation_monte_carlo.png` | `reports/figures/practice_vs_live.png` |
+| `src/alpha_research/scoring.py` | Competition-specific scoring implementation |
+| `src/alpha_research/features.py` | Feature encoding and transforms |
+| `src/alpha_research/validation.py` | Purged chronological evaluation |
+| `src/alpha_research/models.py` | Ridge, LightGBM, residual and ensemble models |
+| `src/alpha_research/artifact.py` | Prediction artifact builder |
+| `src/alpha_research/execution.py` | Execution abstraction and validation guards |
+| `src/alpha_research/portfolio.py` | Allocation and Monte Carlo analysis |
+| `src/alpha_research/synthetic.py` | Synthetic schema-compatible data |
+| `src/alpha_research/market_backtest.py` | Separate illustrative market-price baseline |
+| `scripts/`, `examples/` | Runnable research demonstrations |
+| `tests/` | Unit and integration tests |
+| `docs/`, `reports/`, `results/` | Methodology, research record, aggregate results |
 
-## Results summary
+## Technical documentation
 
-Round score = 0.63662·arctan(3S/0.63662), S = FIT + 3·UNQ + INOV − (benchmark FIT + benchmark INOV).
-Practice = pre-event validation board (175 eras). Full per-round FIT/UNQ/INOV in
-[results/live_round_scores.csv](results/live_round_scores.csv).
+- [Methodology](docs/methodology.md) · [Model architectures](docs/models.md) · [Experiment register](docs/experiments.md)
+- [Contrarian signal investigation](docs/contrarian_alpha.md) · [Portfolio analysis](docs/portfolio_and_staking.md)
+- [Execution architecture](docs/execution_architecture.md) · [Limitations and future work](docs/limitations_and_future_work.md)
+- [Reproducibility and verification](reports/reproducibility.md)
 
-| Model (public name) | Construction | Practice | R1 | R2 | R3 | R4 | Live mean |
-|---|---|---:|---:|---:|---:|---:|---:|
-| hilbert-bayesian-rebound (primary) | ridge imitators (full + old window) averaged, 0.4 neutralised vs LightGBM imitator | +0.068 | +0.050 | −0.029 | +0.001 | +0.077 | +0.025 |
-| wiener-overfit-drift | ridge imitator, 0.3 neutralised | +0.064 | +0.051 | −0.022 | −0.002 | +0.070 | +0.024 |
-| kolmogorov-nimble-vega | plain ridge imitator (α = 1e4) | +0.054 | +0.051 | −0.011 | +0.001 | +0.055 | +0.024 |
-| thorp-cheerful-skew | LightGBM + ridge imitator blend | +0.036 | +0.048 | +0.005 | +0.001 | +0.030 | +0.021 |
-| kelly-bearish-squeeze | ridge imitator, 0.7 neutralised | +0.053 | +0.020 | −0.065 | −0.016 | +0.098 | +0.009 |
-| minsky-fearless-basis (diversifier) | ridge on target, recent window only | +0.099 | −0.020 | +0.061 | −0.028 | +0.109 | +0.031 |
-| markov-recursive-manifold (contrarian) | gauss(LGBM imitator) − 0.5·gauss(ridge-on-target) | +0.086 | – | – | – | −0.018 | −0.018 |
-| Benchmark FIT (reference) | | 0.016 | 0.021 | 0.006 | 0.020 | strong | |
+## Optional market-data extension
 
-Balance path: 20.00 → 20.79 (R1) → 20.36 (R2) → 20.31 (R3) → 20.36 (R4).
-Stakes, per-round PnL: [results/stakes_and_pnl.csv](results/stakes_and_pnl.csv).
+The separate [market-price baseline](docs/market_data_extension.md) accepts a local adjusted-close CSV and demonstrates lagged cross-sectional momentum, transaction costs, turnover, drawdown and risk statistics. It is tested on toy prices, not evaluated on real market data; it does not reproduce the competition model.
 
-## Limitations
+## Limitations and next steps
 
-- Three chronological folds of 350 eras each and one 175-era practice window are
-  a thin basis for selection; the practice board was queried 31–38 times (see `results/practice_probes_results.csv`), and the
-  realised practice-to-live decay (+0.068 → +0.050 for the primary) is
-  consistent with a winner's curse of roughly the size of the edge.
-- The UNQ proxy (OOF LightGBM imitator) is not the scored benchmark. Proxy-UNQ
-  gains, including the contrarian blend's, did not transfer live.
-- Imitators carry benchmark beta: our round scores tracked the benchmark's own
-  round (R2, when its FIT fell to 0.006, was our worst).
-- Allocation decisions were made by a human under time pressure on one-round
-  evidence (SE ≈ 0.015 per round); the equal-weight counterfactual beat them.
-- All of this happened in one day on one dataset; nothing here is a tested
-  production strategy.
+A single event, three chronological folds, repeated practice-set queries, correlated model outputs and only four live rounds provide limited evidence. Benchmark-relative uniqueness was not reliably established. A separately identified public-data study with pre-registered hypotheses and untouched test windows is the proposed next research stage. The illustrative market-price module is available, but a real-data study has not been performed.
 
-Details: [docs/limitations_and_future_work.md](docs/limitations_and_future_work.md).
+## Authorship, data and licence
 
-## Future work
+I entered the hackathon individually, directed the AI-assisted research workflow, set research priorities and approved the live submissions and allocation decisions. Claude Code agents generated and executed much of the research code and drafted the original documentation. This repository includes subsequent AI-assisted editing. The code and results should not be represented as independently hand-written or independently replicated.
 
-Tail/extreme classification of the 5-level target; feature-exposure
-neutralisation of a direct target model (targets INOV directly); regime-aware
-stake sizing conditioned on benchmark strength; an honest UNQ reference built
-from benchmark predictions on a held-out split rather than an imitator; and a
-pre-registered allocation rule that is not re-sized on single-round noise.
-
-## AI-assisted research disclosure
-
-This research was executed with Claude Code agents (Anthropic) operating under
-human direction: the human set hypotheses, approved every submission and every
-stake, and made all allocation decisions; the agents wrote and ran the
-experiment code, the artefact builder and the round watchers, and drafted this
-documentation. Every number quoted in this repository was measured either on the
-competition platform (practice and live boards, settlements) or on held-out
-chronological folds of the training data; none is a model's estimate. Code and
-documentation were reviewed by the author. Hosted compute used: USD 0.85 of a
-USD 5 grant; platform uploads used: 25 of 200.
-
-## Data and IP note
-
-The competition dataset, the benchmark predictions, the fitted model artefacts
-(`.pkl`), out-of-fold predictions and submission files are the property of the
-organisers and/or contain fitted parameters derived from them; they are excluded
-from this repository. `results/` contains aggregate metrics only (no row ids, no
-predictions). Model UUIDs, upload ids, agent ids, wallet addresses and internal
-hostnames have been removed. A synthetic data generator is provided so the code
-can be exercised.
-
-## License
-
-MIT for the code and documentation in this repository. The competition data and
-anything derived from it are not covered by this license and are not included.
+Original competition data, fitted models, row-level predictions, credentials and restricted platform artifacts are not distributed. The repository includes aggregate research results and synthetic examples. The MIT licence applies only to the code and documentation the author has the right to distribute; third-party materials retain their applicable terms. See [LICENSE](LICENSE).

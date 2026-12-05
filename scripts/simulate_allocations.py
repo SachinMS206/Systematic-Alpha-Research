@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stake-allocation Monte Carlo and overtake arithmetic (illustrative numbers only).
 
-Usage: python scripts/simulate_allocations.py [--principal 20] [--rounds 4] [--leader 25]
+Usage: python scripts/simulate_allocations.py [--principal 20] [--rounds 4] [--target 25]
 
 The per-model score distributions below are *illustrative* (means ~0.02, sd ~0.05: the order of
 magnitude reported in the research notes for one model family), not measured values.
@@ -22,7 +22,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--principal", type=float, default=20.0)
     ap.add_argument("--rounds", type=int, default=4)
-    ap.add_argument("--leader", type=float, default=25.0)
+    ap.add_argument("--target", "--leader", dest="target", type=float, default=25.0, help="hypothetical target balance")
     ap.add_argument("--paths", type=int, default=20000)
     a = ap.parse_args()
 
@@ -44,15 +44,15 @@ def main() -> None:
     print(pd.DataFrame({m: {"mean": d.mean, "sd": d.sd} for m, d in dists.items()}).T.to_string())
     print(f"\n=== Monte Carlo: principal {a.principal}, {a.rounds} rounds, {a.paths} paths, corr 0.9 ===")
     mc = monte_carlo_allocations(a.principal, dists, allocs, a.rounds, n_paths=a.paths, corr=0.9,
-                                 target_balance=a.leader, seed=0)
+                                 target_balance=a.target, seed=0)
     print(mc.round(4).to_string())
 
-    print("\n=== required per-round portfolio score to overtake a leader ===")
+    print("\n=== required per-round portfolio score to reach a hypothetical target ===")
     rows = []
     for rounds_left in range(1, a.rounds + 1):
         for lr in [0.0, 0.05, 0.10]:
-            rows.append({"rounds_left": rounds_left, "leader_return": lr,
-                         "needed_per_round_100pct": required_return_to_overtake(a.principal, a.leader, rounds_left, 1.0, lr)})
+            rows.append({"rounds_left": rounds_left, "target_growth": lr,
+                         "needed_per_round_100pct": required_return_to_overtake(a.principal, a.target, rounds_left, 1.0, lr)})
     print(pd.DataFrame(rows).round(4).to_string(index=False))
 
     print("\n=== deterministic compounding examples ===")

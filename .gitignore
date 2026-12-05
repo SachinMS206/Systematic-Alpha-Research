@@ -13,3 +13,11 @@ dist/
 # secrets / platform config
 *.env
 portfolio.json
+
+# Local tools and test outputs
+.venv/
+.pytest_cache/
+.DS_Store
+*.zip
+.env
+.env.*

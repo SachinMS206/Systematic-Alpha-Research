@@ -22,7 +22,7 @@ experiment rejected earlier in the day: a cross-fitted *residual* learner
 (target − imitator) whose OOF predictions were anti-correlated with the
 realised residual in all three folds (Spearman −0.019 / −0.031 / −0.098).
 Rather than adding the residual model, the blend subtracts the target model.
-Mechanism, as far as we understand it: the ridge-on-target's deviation from the
+Mechanism, as suggested by the experiments: the ridge-on-target's deviation from the
 imitator is dominated by the part of the feature→target loading that mean-
 reverts; subtracting it tilts the imitator against that component.
 
@@ -44,7 +44,7 @@ chosen as the conservative point where FIT is still at or above the base. Paired
 t over eras at λ = 0.5: +2.0 / +3.9 / +12.4. The effect is strongly
 fold-dependent: fold 3 (the most recent 350 eras) carries most of it.
 
-## 3. Robustness battery (pre-registered before looking)
+## 3. Robustness battery (designed before these additional tests)
 
 1. **Three UNQ references** at λ = 0.5. Versus the OOF LightGBM proxy:
    S +.008/+.016/+.051. Versus the ridge imitator: +.027/+.043/+.071 (base
@@ -64,7 +64,7 @@ fold-dependent: fold 3 (the most recent 350 eras) carries most of it.
    fold 1 — present, weaker further back in time.
 
 Verdict written at the time: *robust on the tested criteria, effect size
-fold-dependent (f3 ≫ f1), UNQ gain is mechanical against our proxy, no live
+fold-dependent (f3 ≫ f1), UNQ gain is mechanical against the project proxy, no live
 evidence.*
 
 ## 4. Practice board
@@ -75,9 +75,9 @@ That was better than the primary (+0.068) and the second-best probe of the day.
 
 ## 5. Live outcome
 
-Submitted in round 4 only, with 10 of 16 staked USDC (user decision after the
+Submitted in round 4 only, with 10 of 16 staked USDC (my allocation decision after the
 robustness battery). Round-4 score **−0.0184** — FIT .0151, UNQ .0009,
-INOV .0144 — the worst of our seven models in a round where every imitator
+INOV .0144 — the worst of my seven models in a round where every imitator
 scored +0.030 to +0.098 and the un-neutralised diversifier +0.109. Settlement
 −0.184 USDC. One round is one draw (SE ≈ 0.015 on the score, more on a
 low-correlation model), so this is not a refutation at conventional
@@ -86,8 +86,8 @@ significance; it is, however, the only live evidence and it is negative.
 ## 6. Interpretation
 
 - **Proxy-UNQ is not UNQ.** All robustness tests orthogonalised against models
-  we built; the only test against the real benchmark was the in-sample one. A
-  blend that is mechanically less correlated with *our* imitator (corr 0.91 →
+  developed for this project; the only test against the real benchmark was the in-sample one. A
+  blend that is mechanically less correlated with the project’s imitator (corr 0.91 →
   0.79) need not be less correlated with the benchmark in the way that matters
   live; its live UNQ was 0.0009.
 - **Fold 3 adjoins the practice window.** The effect was largest in the 350
@@ -95,12 +95,11 @@ significance; it is, however, the only live evidence and it is negative.
   same regime. A regime in which the direct target model mean-reverts is a
   regime in which subtracting it helps; round 4 appears not to have been that
   regime (the diversifier, which *is* the ridge-on-target, had its best round).
-- **Sign risk is symmetric.** `contra` and `minsky` are long and short the same
-  component. R4 paid the long side. We had no basis for timing that.
+- **Sign risk.** `contra` subtracts a ridge-on-target component while `minsky` uses a recent-window ridge-on-target model. These are related but not exact opposites. R4 favoured the latter. There was no validated basis for timing this exposure.
 - **What would have been needed.** A UNQ reference that is honest *and* the
   real benchmark — e.g. benchmark predictions on a split the benchmark was not
   fit on — and more than one live round before sizing.
 
 The experiment is kept in the repository as a worked example of how a result
-can pass every pre-registered robustness test and still not transfer when the
+can pass the reported robustness tests and still not transfer when the
 reference quantity in the test differs from the one that is scored.

@@ -66,8 +66,10 @@ def round_is_open(cad: Cadence, wanted: str) -> bool:
 def validate_predictions(pred: pd.DataFrame, live_index: pd.Index) -> List[str]:
     """Return a list of problems (empty == valid)."""
     problems: List[str] = []
-    if pred.shape[1] < 1:
-        return ["prediction frame has no columns"]
+    if list(pred.columns) != ["prediction"]:
+        return ["expected exactly one prediction column named prediction"]
+    if not pred.index.is_unique or not live_index.is_unique:
+        problems.append("duplicate row ids")
     s = pred.iloc[:, 0]
     if not pred.index.equals(live_index):
         problems.append("index does not equal the live index")
@@ -120,8 +122,14 @@ def submit_items(client: PlatformClient, items: Iterable[Tuple[PortfolioEntry, s
                 outcome[p.label] = "skipped_duplicate"
                 log(f"{p.label} already submitted for {window}; skipping")
                 continue
-        except Exception as ex:  # status check failure must not block a submission attempt
+        except Exception as ex:
+            outcome[p.label] = "failed:duplicate status unavailable"
             log(f"{p.label} status check failed: {ex}")
+            continue
+        if not round_is_open(Cadence.from_dict(client.cadence()), window):
+            outcome[p.label] = "failed:round changed or fenced"
+            log(f"{p.label} not submitted: round changed or fenced")
+            break
         try:
             client.submit(p.model_id, path, p.pkl_path, client_label=f"{p.label}_{window}")
             outcome[p.label] = "submitted"

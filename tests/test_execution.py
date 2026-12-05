@@ -64,6 +64,7 @@ def test_wait_for_round_polls_until_open():
 
 
 def test_run_portfolio_and_submit_with_duplicate_guard(tmp_path):
+    pytest.importorskip("pyarrow", reason="Parquet integration requires PyArrow")
     live = pd.DataFrame({"exped": ["e"] * 4, "feature_000": [1.0, 2, 3, 4]}, index=pd.Index(list("abcd"), name="id"))
 
     def fake_load(path):
@@ -83,3 +84,24 @@ def test_run_portfolio_and_submit_with_duplicate_guard(tmp_path):
     # invalid artifact output is refused
     with pytest.raises(ValueError):
         run_portfolio(lambda p: (lambda df: pd.DataFrame({"p": [2.0] * 4}, index=df.index)), port[:1], live, str(tmp_path))
+
+
+def test_submission_rechecks_round_boundary():
+    opened = {"phase": "round_1", "open_window": "round_1", "intake_fenced": False}
+    closed = {"phase": "round_1", "open_window": "round_1", "intake_fenced": True}
+    client = FakeClient([opened, opened, closed])
+    items = [(PortfolioEntry("a", "a", "a.pkl"), "a.parquet"),
+             (PortfolioEntry("b", "b", "b.pkl"), "b.parquet")]
+    result = submit_items(client, items, "round_1", log=lambda _: None)
+    assert result == {"a": "submitted", "b": "failed:round changed or fenced"}
+    assert client.calls == [("a", "a_round_1")]
+
+
+def test_status_failure_does_not_submit():
+    class BrokenStatus(FakeClient):
+        def submission_status(self, model_id, window):
+            raise ConnectionError("unavailable")
+    client = BrokenStatus([{"phase": "round_1", "open_window": "round_1", "intake_fenced": False}])
+    assert submit_items(client, [(PortfolioEntry("a", "a", "a.pkl"), "a.parquet")], "round_1",
+                        log=lambda _: None) == {"a": "failed:duplicate status unavailable"}
+    assert client.calls == []

@@ -1,7 +1,6 @@
 # Contributing
 
-This repository documents a finished one-day research effort; it is not an
-actively developed strategy. Contributions that improve reproducibility, fix
+This repository documents a finished one-day research effort; it is a research prototype, not a production trading strategy. Contributions that improve reproducibility, fix
 errors in the documentation, or extend the synthetic-data pipeline are welcome.
 
 ## Ground rules

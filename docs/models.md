@@ -17,7 +17,7 @@ live) or held-out fold results. Public names were assigned by the platform.
   neutraliser inside several artefacts. Fold FIT 0.025 / 0.039 / 0.032.
 - **Neutralisation "_nX".** Per-era OLS of the prediction on the LightGBM
   imitator; the output is `pred − X · β · proxy`. Reduces correlation to the
-  benchmark (hence raises UNQ) at a cost in FIT.
+  benchmark proxy; any improvement in UNQ must be measured, not assumed.
 - **Output.** Per-era rank to [0, 1].
 
 ## Live models
@@ -46,12 +46,11 @@ Live: +0.051 / −0.011 / +0.001 / +0.055, mean +0.024. Staked every round
 Equal blend of the LightGBM imitator and the ridge imitator. Practice +0.036,
 the most benchmark-like model (corr 0.88).
 Live: +0.048 / +0.005 / +0.001 / +0.030, mean +0.021 with the lowest
-dispersion; the only model positive in R2. Staked 6 USDC in R3, 4 in R4.
+dispersion; the only benchmark-imitator model positive in R2. Staked 6 USDC in R3, 4 in R4.
 
 ### kelly-bearish-squeeze — `rbp_n7`
 Ridge imitator, 0.7-neutralised: the high-UNQ / low-FIT end of the sweep
-(practice FIT .0151, UNQ .0065, corr-to-benchmark 0.48). Kept as a standings
-slot, never staked.
+(practice FIT .0151, UNQ .0065, corr-to-benchmark 0.48). Retained for model comparison, never allocated capital.
 Live: +0.020 / −0.065 / −0.016 / +0.098, mean +0.009 — the most volatile
 imitator, as expected from its lower FIT.
 

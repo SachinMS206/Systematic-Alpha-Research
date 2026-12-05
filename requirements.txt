@@ -1,9 +1,10 @@
-numpy==2.4.6
-pandas==3.0.6
-scipy==1.17.1
-scikit-learn==1.9.1
-lightgbm==4.7.0
-cloudpickle==3.1.2
-pyarrow==24.0.0
-pytest==9.2.0
-matplotlib==3.11.2
+# Portable dependency ranges; exact versions used in the event may differ.
+numpy>=2.0
+pandas>=2.2
+scipy>=1.13
+scikit-learn>=1.5
+lightgbm>=4.3
+cloudpickle>=3.0
+pyarrow>=15
+pytest>=8
+matplotlib>=3.8

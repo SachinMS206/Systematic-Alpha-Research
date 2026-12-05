@@ -27,13 +27,13 @@ def test_compound_balance_math():
         compound_balance(20.0, [0.1], 1.5)
 
 
-def test_overtake_calculator_matches_handover_arithmetic():
-    # 20.36 -> 24.95 with 2 rounds left, leaders flat: +0.107/round at 100% stake
-    x = required_return_to_overtake(20.36, 24.95, 2, 1.0, 0.0)
-    assert x == pytest.approx(0.107, abs=1e-3)
-    # leaders also earning +0.05 / round: +0.162
-    assert required_return_to_overtake(20.36, 24.95, 2, 1.0, 0.05) == pytest.approx(0.162, abs=1e-3)
-    assert required_return_to_overtake(20.36, 24.95, 2, 1.0, 0.10) == pytest.approx(0.218, abs=1e-3)
+def test_overtake_calculator_matches_hypothetical_target():
+    # 20.00 -> 24.20 with 2 rounds left, target flat: +0.10/round at full allocation
+    x = required_return_to_overtake(20.0, 24.2, 2, 1.0, 0.0)
+    assert x == pytest.approx(0.100, abs=1e-3)
+    # target also growing +0.05 / round: +0.155
+    assert required_return_to_overtake(20.0, 24.2, 2, 1.0, 0.05) == pytest.approx(0.155, abs=1e-3)
+    assert required_return_to_overtake(20.0, 24.2, 2, 1.0, 0.10) == pytest.approx(0.210, abs=1e-3)
     # consistency: applying the required return exactly ties the leader
     r = required_return_to_overtake(20.0, 25.0, 3, 0.8, 0.02)
     assert compound_balance(20.0, [r] * 3, 0.8) == pytest.approx(25.0 * 1.02**3)

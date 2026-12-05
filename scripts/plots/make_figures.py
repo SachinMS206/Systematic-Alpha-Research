@@ -11,8 +11,8 @@ so the public repo regenerates every PNG without the proprietary files.
 
 Figures (file names fixed):
   1 round_scores_by_model.png      practice vs R1-R4 round score per model
-  2 fit_unq_inov_vs_benchmark.png  our best model vs benchmark vs round leader
-  3 balance_path_vs_leaders.png    USDC balance R0-R4, us vs leaders
+  2 fit_unq_inov_vs_benchmark.png  best project model vs benchmark
+  3 portfolio_balance.png         USDC balance R0-R4
   4 walk_forward_S_by_family.png   S_proxy by chronological fold per model family
   5 allocation_monte_carlo.png     pre-R4 allocation options, simulated final PnL
   6 practice_vs_live.png           practice-board score vs mean live round score
@@ -171,11 +171,7 @@ def load_live() -> tuple[dict, dict]:
 
 # benchmark per round (fit, inov); R4 not published (strong round, simulated +0.114)
 BENCH = {1: (0.0206, 0.0201), 2: (0.0058, 0.0073), 3: (0.0195, 0.0192), 4: (None, None)}
-# round leaders (fit, unq, inov); R4 = ansh's 4-round means (R4 board not itemised)
-LEADER = {1: (0.0252, 0.0130, 0.0253, "Finlay (R1 leader)"),
-          2: (0.0193, 0.0166, 0.0201, "R2 leader"),
-          3: (0.0247, 0.0154, 0.0244, "R3 leader"),
-          4: (0.0204, 0.0123, 0.0202, "ansh, 4-round mean*")}
+
 
 
 # ============================================================================
@@ -221,7 +217,7 @@ def fig_round_scores(scores: dict) -> None:
 
 
 # ============================================================================
-# Figure 2: FIT / UNQ / INOV vs benchmark vs leader
+# Figure 2: FIT / UNQ / INOV vs benchmark
 # ============================================================================
 def fig_fit_unq_inov(scores: dict, metrics: dict) -> None:
     rounds = [1, 2, 3, 4]
@@ -229,16 +225,14 @@ def fig_fit_unq_inov(scores: dict, metrics: dict) -> None:
     for r in rounds:
         cands = [(scores[l][r], l) for l in metrics if r in metrics[l] and scores[l][r] is not None]
         best[r] = max(cands)[1]
-    ours = np.array([metrics[best[r]][r] for r in rounds])            # (4,3)
-    lead = np.array([LEADER[r][:3] for r in rounds], dtype=float)      # (4,3)
+    best_metrics = np.array([metrics[best[r]][r] for r in rounds])            # (4,3)
     bench_fit = np.array([BENCH[r][0] if BENCH[r][0] is not None else np.nan for r in rounds])
     bench_inov = np.array([BENCH[r][1] if BENCH[r][1] is not None else np.nan for r in rounds])
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 4.4), sharey=True)
     names = ["FIT20", "UNQ  (weight 3x)", "INOV"]
     for k, ax in enumerate(axes):
-        ax.plot(rounds, lead[:, k], "-o", color=ORANGE, lw=2, ms=6, label="round leader", zorder=3)
-        ax.plot(rounds, ours[:, k], "-o", color=BLUE, lw=2, ms=6, label="our best model that round", zorder=4)
+        ax.plot(rounds, best_metrics[:, k], "-o", color=BLUE, lw=2, ms=6, label="best project model that round", zorder=4)
         if k == 0:
             ax.plot(rounds, bench_fit, "--s", color=INK3, lw=1.5, ms=5, label="event benchmark (v1_sherpa)")
         elif k == 2:
@@ -246,15 +240,7 @@ def fig_fit_unq_inov(scores: dict, metrics: dict) -> None:
         else:
             ax.axhline(0, color=INK3, lw=1.2, ls="--")
             ax.text(0.85, 0.0008, "benchmark = 0 by construction", fontsize=7.5, color=INK2, va="bottom")
-            # shade the gap
-            ax.fill_between(rounds, ours[:, k], lead[:, k], color=ORANGE, alpha=0.12, lw=0)
-            ax.text(2.5, 0.0205, "the UNQ gap: leaders .012-.017\nvs our .001-.009", ha="center",
-                    fontsize=8.5, color=INK2)
-        # direct labels at R4
-        hi, lo = (ours, lead) if ours[-1, k] >= lead[-1, k] else (lead, ours)
-        gap = hi[-1, k] - lo[-1, k]
-        for arr, dy in ((hi, max(0, 0.0016 - gap / 2)), (lo, -max(0, 0.0016 - gap / 2))):
-            ax.text(4.1, arr[-1, k] + dy, f"{arr[-1, k]:.4f}".replace("0.", "."), fontsize=8, color=INK2, va="center")
+        ax.text(4.1, best_metrics[-1, k], f"{best_metrics[-1, k]:.4f}", fontsize=8, color=INK2, va="center")
         ax.set_title(names[k], fontsize=10.5, color=INK, loc="center", pad=6)
         ax.set_xticks(rounds)
         ax.set_xticklabels(["R1", "R2", "R3", "R4"])
@@ -262,14 +248,13 @@ def fig_fit_unq_inov(scores: dict, metrics: dict) -> None:
         ax.grid(axis="x", visible=False)
     axes[0].set_ylabel("per-round metric (20-day horizon)")
     axes[0].set_ylim(-0.004, 0.0275)
-    handles = [Line2D([], [], color=BLUE, marker="o", lw=2, label="our best model that round"),
-               Line2D([], [], color=ORANGE, marker="o", lw=2, label="round leader (R4: ansh's 4-round mean*)"),
+    handles = [Line2D([], [], color=BLUE, marker="o", lw=2, label="best project model that round"),
                Line2D([], [], color=INK3, marker="s", lw=1.5, ls="--", label="event benchmark (R4 FIT/INOV not published)")]
     fig.legend(handles=handles, ncol=3, loc="lower center", bbox_to_anchor=(0.5, -0.04))
-    fig.suptitle("FIT and INOV were competitive with the leaders; UNQ (weighted 3x) was the whole gap",
+    fig.suptitle("Benchmark-relative model diagnostics across four rounds",
                  x=0.01, ha="left", fontsize=12, fontweight="bold", color=INK, y=1.0)
-    fig.text(0.01, 0.945, "Our best model by round: " + ", ".join(f"R{r} {best[r]}" for r in rounds)
-             + ".  Leader rows R1-R3 from the round boards; *R4 board not itemised, ansh's 4-round means used.",
+    fig.text(0.01, 0.945, "Best project model by round: " + ", ".join(f"R{r} {best[r]}" for r in rounds)
+             + ".  Benchmark R4 FIT/INOV not published.",
              fontsize=8.5, color=INK2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.93))
     _save(fig, "fit_unq_inov_vs_benchmark.png")
@@ -278,25 +263,13 @@ def fig_fit_unq_inov(scores: dict, metrics: dict) -> None:
 # ============================================================================
 # Figure 3: balance path
 # ============================================================================
-BALANCES = {
-    "Schonfailed (us)": [20.0, 20.7873, 20.3595, 20.3132, 20.3586],
-    "Giselle": [20.0, 22.338, 24.953, 27.390, 26.788],
-    "Ali": [20.0, 22.526, 24.666, 26.069, 24.663],
-    "ansh": [20.0, 21.052, 22.971, 24.774, 25.783],
-    "benchmark, simulated full stake": [20.0, 22.412, 23.291, 25.966, 28.917],
-}
+BALANCES = {"Research portfolio": [20.0, 20.7873, 20.3595, 20.3132, 20.3586]}
 
 
 def fig_balance_path() -> None:
     fig, ax = plt.subplots(figsize=(9, 5.2))
     rounds = np.arange(5)
-    style = {
-        "Schonfailed (us)": dict(color=BLUE, lw=2.8, zorder=5),
-        "Giselle": dict(color=ORANGE, lw=1.8),
-        "Ali": dict(color=AQUA, lw=1.8),
-        "ansh": dict(color=VIOLET, lw=1.8),
-        "benchmark, simulated full stake": dict(color=INK3, lw=1.6, ls="--"),
-    }
+    style = {"Research portfolio": dict(color=BLUE, lw=2.8, zorder=5)}
     ax.axhline(20, color=INK3, lw=1, ls=":", zorder=1)
     ax.text(2.5, 19.92, "principal 20 USDC", fontsize=8, color=INK2, va="top", ha="center")
     for name, ys in BALANCES.items():
@@ -304,16 +277,16 @@ def fig_balance_path() -> None:
         ax.text(4.08, ys[-1], f"{name}  {ys[-1]:.2f}", fontsize=8.5, color=INK2, va="center")
     ax.set_xticks(rounds)
     ax.set_xticklabels(["R0 (start)", "R1", "R2", "R3", "R4 (final)"])
-    ax.set_xlim(-0.2, 6.2)
-    ax.set_ylim(19.3, 29.6)
+    ax.set_xlim(-0.2, 5.5)
+    ax.set_ylim(19.8, 21.1)
     ax.set_ylabel("event balance (USDC)")
     ax.grid(axis="x", visible=False)
-    ax.annotate("R1 +0.79 on 17 USDC staked;\nthen −0.43, −0.05, +0.05", xy=(1, 20.7873), xytext=(2.2, 21.25),
+    ax.annotate("R1 +0.79 on 17 USDC staked;\nthen −0.43, −0.05, +0.05", xy=(1, 20.7873), xytext=(2.2, 20.95),
                 fontsize=8.5, color=INK2, arrowprops=dict(arrowstyle="-", color=INK3, lw=0.8))
-    _title(ax, "We finished +1.8%; the leaders compounded +23-34% with the same principal",
-           "Final rank 44 of 76 by balance. Payout per round = stake × round score; leaders' balances read from the standings after each round.")
+    _title(ax, "Research portfolio: +1.79% final competition return",
+           "Non-redeemable competition capital; payout per round = allocation × round score.")
     ax.legend(loc="upper left", ncol=1)
-    _save(fig, "balance_path_vs_leaders.png")
+    _save(fig, "portfolio_balance.png")
 
 
 # ============================================================================
@@ -362,7 +335,7 @@ def load_walk_forward() -> list[tuple[str, list, str]]:
         src_raw = "rawfeat/results.csv"
     else:
         vals, src_raw = [-0.0394, -0.0391, -0.0820], "hard-coded"
-    out.append(("raw-feature top-10 average\n(leaders' exposure≈1 hypothesis)", vals, src_raw))
+    out.append(("raw-feature top-10 average\n(independent signal hypothesis)", vals, src_raw))
 
     # residual learner: resid ridge_a1e+04 at lambda 0.5 (same lambda as the contrarian blend)
     res = _read_csv(RESULTS / "resid_results.csv", SF / "resid" / "results.csv")
@@ -422,7 +395,7 @@ def fig_walk_forward() -> None:
                for k, lab in enumerate(["expeds 5735-6085", "6085-6435", "6435-6785, most recent"])]
     ax.legend(handles=handles, loc="lower left", ncol=1, title="chronological fold", title_fontsize=8.5)
     _title(ax, "Only the contrarian blend beat the imitator in all three folds; that edge did not survive live",
-           "Walk-forward on labelled train; every direct-target learner is negative, fold 3 (most recent) worst. UNQ_proxy is measured against our own imitator, not the real benchmark.")
+           "Walk-forward on labelled train; every direct-target learner is negative, fold 3 (most recent) worst. UNQ_proxy is measured against the project imitator, not the real benchmark.")
     _save(fig, "walk_forward_S_by_family.png")
     for name, vals, src in fams:
         print(f"   wf family {name.splitlines()[0]!r}: {vals}  [{src}]")
@@ -440,11 +413,11 @@ CONTRA_FAIL_P, CONTRA_FAIL_MEAN, CORR = 0.30, 0.0, 0.55
 OPTIONS = [
     ("0% (stake nothing)", (0.0, 0.0, 0.0)),
     ("carried R3 drafts\n6 thorp / 10 imitator-class", (0.0, 6.004, 9.949)),
-    ("balanced\n6 contra / 5 thorp / 5 imitator", (6.0, 5.0, 5.0)),
+    ("balanced\n5 contra / 5 thorp / 6 imitator", (5.0, 5.0, 6.0)),
     ("aggressive (chosen)\n10 contra / 4 thorp / 2 imitator", (10.0, 4.0, 2.0)),
-    ("full stake\n8 contra / 4 thorp / 8.31 imitator", (8.0, 4.0, 8.31)),
-    ("all-contra 16", (16.0, 0.0, 0.0)),
-    ("all-thorp 16", (0.0, 16.0, 0.0)),
+    ("full stake\n8.31 contra / 8 thorp / 4 imitator", (8.31, 8.0, 4.0)),
+    ("all-contra 20.31", (20.31, 0.0, 0.0)),
+    ("all-thorp 20.31", (0.0, 20.31, 0.0)),
 ]
 REALISED_R4 = 0.0454
 
@@ -492,7 +465,7 @@ def fig_allocation_mc() -> None:
     ax.set_ylim(-0.7, len(names) - 0.3)
     ax.grid(axis="y", visible=False)
     _title(ax, "Every pre-R4 allocation had a wide, overlapping PnL band: the choice was dominated by noise",
-           "20,000 draws, seed fixed. Assumptions as in HANDOVER: imitator +.012 (sd .035), thorp +.018 (sd .027), contra +.030 (sd .050) with 30% chance its edge fails (mean 0); corr .55.")
+           "20,000 illustrative draws, fixed seed. Scenario assumptions: imitator +.012 (sd .035), thorp +.018 (sd .027), contra +.030 (sd .050) with 30% chance its edge fails (mean 0); corr .55.")
     _save(fig, "allocation_monte_carlo.png")
 
 
@@ -544,8 +517,8 @@ def fig_practice_vs_live(scores: dict) -> None:
     handles = [Line2D([], [], marker="o", color=BLUE, ls="", ms=8, label="4 live rounds"),
                Line2D([], [], marker="o", markerfacecolor="white", markeredgecolor=ORANGE, color=ORANGE, ls="", ms=8, label="1 live round (R4)")]
     ax.legend(handles=handles, loc="upper left")
-    _title(ax, f"Practice overstated live by ~{shrink:.0%}; practice rank predicted no single round",
-           "Every point sits below the 45° line. Practice rank only re-emerges in the 4-round mean, after the per-round noise\n"
+    _title(ax, f"Mean live score was ~{shrink:.0%} below mean practice score",
+           "Every point sits below the 45° line. Four-round mean rank correlation was high in this six-model sample; single-round rank correlations varied.\n"
            "(sd ≈ .045) that the stake decisions were actually made on had averaged out; contra went from 2nd on practice to last live.")
     _save(fig, "practice_vs_live.png")
     print("   practice-vs-live Spearman by round:", [round(r, 2) for r in rho_rounds], "mean:", round(rho_mean, 2))
