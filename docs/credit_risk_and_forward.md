@@ -19,6 +19,8 @@ Historical 95% VaR uses the empirical loss quantile; ES averages the largest cei
 
 ## Freeze the 2027 paper trial
 
+**Status (December 2026):** the freeze has been run locally by the author. The frozen LightGBM model was trained on 26,418 pre-2018 observations; the frozen directory is archived privately and is not distributed. No prospective results exist until 2027 observations are recorded.
+
 After reviewing and committing the upgrade, **before January 2027**, run on a clean checkout:
 
 ```bash
